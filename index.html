@@ -24,6 +24,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://aarnavk.co.in/css/style.css" />
   <link rel="stylesheet" href="/lab.css" />
+  <script src="/lab.js" defer></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -47,6 +48,7 @@
 
   <main>
     <div class="page">
+      <div class="xmas-banner"><span>🎄 Merry Christmas from the Lab! Make a tree and let friends leave you gifts.</span><a href="/tree/">Make my Gift Tree →</a></div>
       <section class="lab-head">
         <h1><span class="flask" aria-hidden="true">🧪</span> Aarnav's <span class="hl">Lab</span></h1>
         <p>Mini projects, experiments and small tools about money, economics and code. Some are useful, some are just for fun, all are works in progress.</p>
@@ -57,6 +59,16 @@
           ADD A PROJECT: copy one <a class="card exp"> block below, change the link, emoji, title and text.
           The project itself lives in a folder with the same name (copy the _template folder to start).
         -->
+        <a class="card exp festive" href="/tree/">
+          <span class="new">NEW</span>
+          <div class="art tree-art" id="tree-art">🎄</div>
+          <div class="txt">
+            <h2>Gift Tree</h2>
+            <p>Decorate your own Christmas tree, share it, and friends leave wrapped gifts with secret notes that unwrap on Christmas Day.</p>
+            <div class="tags"><span class="chip">Christmas</span><span class="chip">Game</span></div>
+          </div>
+        </a>
+
         <a class="card exp" href="/compound/">
           <div class="art" style="background: var(--yellow)">📈</div>
           <div class="txt">
@@ -79,6 +91,12 @@
     </div>
   </main>
 
+  <script type="module">
+    import { treeSVG } from "/tree/art.js";
+    const el = document.getElementById("tree-art");
+    if (el) el.innerHTML = treeSVG({ tree: "snowy", topper: "star", lights: "rainbow", ornaments: "mixed" }, { gifts: [
+      { id: "a", wrap: { paper: "red", ribbon: "gold", shape: "tall" } }, { id: "b", wrap: { paper: "blue", pattern: "stars", ribbon: "white" } } ], idPrefix: "card" });
+  </script>
   <footer class="foot"><span>© 2026 <a href="https://aarnavk.co.in/">Aarnav Kejriwal</a></span><span class="muted">lab.aarnavk.co.in</span></footer>
 </body>
 </html>

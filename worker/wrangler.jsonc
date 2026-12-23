@@ -1,0 +1,18 @@
+{
+  // Aarnav's Lab API: gift trees. Served at https://lab.aarnavk.co.in/api/*
+  "name": "lab-api",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "routes": [{ "pattern": "lab.aarnavk.co.in/api/*", "zone_name": "aarnavk.co.in" }],
+  "d1_databases": [
+    { "binding": "DB", "database_name": "lab", "database_id": "REPLACE_WITH_D1_ID", "migrations_dir": "migrations" }
+  ],
+  "vars": {
+    "SITE": "https://lab.aarnavk.co.in",
+    "FROM_NAME": "Aarnav's Lab"
+  }
+  // Secrets (set with `npx wrangler secret put NAME`):
+  //   MAILER_URL     the Google Apps Script web app URL that sends mail from no-reply@aarnavk.co.in
+  //   MAILER_SECRET  shared secret, the same value as in the Apps Script
+  //   SALT           random text used to hash visitor IP addresses for rate limits
+}

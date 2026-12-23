@@ -1,0 +1,12 @@
+{
+  "name": "lab-api",
+  "private": true,
+  "description": "API for Aarnav's Lab (gift trees). Runs on Cloudflare Workers + D1 at lab.aarnavk.co.in/api/*",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}

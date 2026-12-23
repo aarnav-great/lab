@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gift Tree | Aarnav's Lab</title>
+  <meta name="description" content="Decorate your own Christmas tree, share the link, and friends leave wrapped gifts with secret notes that unwrap on Christmas Day. A mini project by Aarnav Kejriwal." />
+  <meta name="author" content="Aarnav Kejriwal" />
+  <link rel="canonical" href="https://lab.aarnavk.co.in/tree/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Aarnav's Lab" />
+  <meta property="og:title" content="🎄 Leave me a gift under my tree!" />
+  <meta property="og:description" content="Wrap a gift and write a secret note. It stays under the tree until Christmas Day." />
+  <meta property="og:url" content="https://lab.aarnavk.co.in/tree/" />
+  <meta property="og:image" content="https://lab.aarnavk.co.in/tree/og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="color-scheme" content="light dark" />
+  <script>document.documentElement.dataset.theme = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://aarnavk.co.in/css/style.css" />
+  <link rel="stylesheet" href="/lab.css" />
+  <link rel="stylesheet" href="/tree/tree.css" />
+  <script src="/lab.js" defer></script>
+</head>
+<body data-no-snow>
+  <header class="nav plain">
+    <a href="/" class="brand"><span class="brand-coin">₹</span><span>Aarnav's Lab</span></a>
+    <nav id="menu" aria-label="Main">
+      <a href="/">Lab</a>
+      <a href="/tree/" class="on">Gift Tree</a>
+      <a href="https://aarnavk.co.in/">Main site ↗</a>
+    </nav>
+  </header>
+  <main>
+    <div class="page" id="app"><p class="muted">Loading the tree…</p></div>
+  </main>
+  <footer class="foot"><span>© 2026 <a href="https://aarnavk.co.in/">Aarnav Kejriwal</a></span><span class="muted"><a href="/">lab.aarnavk.co.in</a></span></footer>
+  <noscript><p class="center">The Gift Tree needs JavaScript turned on.</p></noscript>
+  <script type="module" src="/tree/app.js"></script>
+</body>
+</html>

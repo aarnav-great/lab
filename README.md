@@ -19,3 +19,18 @@ You can do all of this in the browser on github.com: open a file, click the ‚úèÔ
 - Colours, fonts, cards, buttons and dark mode come from the main site's stylesheet
   (`https://aarnavk.co.in/css/style.css`); `lab.css` adds the lab-only bits.
 - `_template/` starts with an underscore, so it isn't linked from anywhere (but anyone with the address can open it).
+
+## Gift Tree (`/tree/`)
+Make a Christmas tree, share the link, friends leave wrapped gifts with notes, the owner unwraps them on 25 December
+(00:00 in the owner's time zone). Notes are never sent to the browser before then, so they can't be peeked at.
+
+- **Page:** `tree/index.html`, `tree/app.js` (screens), `tree/art.js` (the SVG tree and gifts), `tree/tree.css`.
+- **API:** `worker/` is a Cloudflare Worker with a D1 database, served at `lab.aarnavk.co.in/api/*`.
+  Deploy with `cd worker && npm install && npx wrangler deploy` (needs a Cloudflare API token).
+  Database tables are in `worker/migrations/`.
+- **Emails:** gift alerts come from `no-reply@aarnavk.co.in` through a Google Apps Script mailer that runs on the
+  owner's Gmail (`worker/mailer.gs`, about 100 emails a day). The Worker needs the secrets `MAILER_URL` and `MAILER_SECRET`.
+  Owners must confirm their email first; alerts are sent at most once every 20 minutes per tree.
+- **Limits:** 6 trees per visitor per day, 25 gifts per visitor per hour, 300 gifts per tree, 600-character notes.
+- **Christmas mode** for the whole lab (snow, lights, Santa hat) is in `lab.js` + `lab.css`; it turns on
+  from 1 December to 6 January. Add `?xmas=1` to any lab address to preview it at other times.
