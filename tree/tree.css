@@ -107,7 +107,7 @@
 .check[hidden] { display: none; }
 
 /* ---------- sneaky Santa ---------- */
-.santa { position: absolute; left: 0; bottom: 4%; width: clamp(76px, 21%, 150px); z-index: 4; pointer-events: none; will-change: transform; }
+.santa { position: absolute; left: 0; bottom: 4%; width: clamp(100px, 27%, 175px); z-index: 4; pointer-events: none; will-change: transform; }
 .santa .santa-svg { display: block; width: 100%; height: auto; overflow: visible; }
 .santa.walk .santa-bob { animation: santa-tiptoe .42s ease-in-out infinite; }
 .santa.walk .l1 { animation: santa-step .42s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0; }
