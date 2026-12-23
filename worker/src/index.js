@@ -4,6 +4,7 @@
 // The server never sends a gift's message before then, so peeking in the browser doesn't work.
 
 const LIMITS = {
+  keepAfterXmasMs: 37 * 86400000, // 25 Dec + 37 days = 31 Jan
   name: 40, sender: 40, message: 600, email: 120,
   treesPerIpPerDay: 6, giftsPerIpPerHour: 25, giftsPerTree: 300, confirmsPerTreePerDay: 3,
   notifyEveryMs: 20 * 60 * 1000, // at most one "a gift arrived" email per tree per 20 minutes
@@ -50,7 +51,20 @@ export class Store extends DurableObject {
     });
     this.db = d1Shim(ctx.storage);
   }
-  fetch(req) {
+  // Data is kept only as long as it's needed: every few hours, trees whose Christmas has passed by
+  // more than KEEP_AFTER_XMAS (until 31 January) are deleted together with their gifts and emails.
+  async alarm() {
+    this.purge();
+    await this.ctx.storage.setAlarm(Date.now() + 6 * 3600000);
+  }
+  purge() {
+    const cutoff = Date.now() - LIMITS.keepAfterXmasMs;
+    const sql = this.ctx.storage.sql;
+    sql.exec("DELETE FROM gifts WHERE tree_id IN (SELECT id FROM trees WHERE reveal_at < ?)", cutoff);
+    sql.exec("DELETE FROM trees WHERE reveal_at < ?", cutoff);
+  }
+  async fetch(req) {
+    if (!(await this.ctx.storage.getAlarm())) await this.ctx.storage.setAlarm(Date.now() + 60000);
     return api.fetch(req, { ...this.env, DB: this.db }, { waitUntil: (p) => this.ctx.waitUntil(p) });
   }
 }
@@ -84,6 +98,7 @@ const api = {
         case "POST /api/gift/open": return cors(await openGift(req, env));
         case "POST /api/gift/delete": return cors(await deleteGift(req, env));
         case "GET /api/confirm": return await confirmEmail(env, url);
+        case "POST /api/unsubscribe": return cors(await unsubscribe(req, env));
         case "GET /api/health": return cors(json({ ok: true, now: now(env) }));
         default: return cors(json({ error: "Not found" }, 404));
       }
@@ -109,6 +124,7 @@ async function createTree(req, env, ctx) {
   const name = text(b.name, LIMITS.name) || `${ownerName}'s tree`;
   const tz = validTz(b.tz);
   const email = b.email ? emailOf(b.email) : null;
+  if (email && b.consent !== true) throw new HttpError(400, "Please tick the box to agree to gift alert emails.");
   const id = await freshId(env);
   const key = randomId(24);
   const code = email ? randomId(16) : null;
@@ -132,7 +148,7 @@ async function getTree(req, env, url) {
     return out;
   });
   return json({
-    tree: { id: tree.id, name: tree.name, ownerName: tree.owner_name, look: clean(JSON.parse(tree.look), LOOK), revealAt: tree.reveal_at, tz: tree.tz },
+    tree: { id: tree.id, name: tree.name, ownerName: tree.owner_name, look: clean(JSON.parse(tree.look), LOOK), revealAt: tree.reveal_at, tz: tree.tz, deleteAt: tree.reveal_at + LIMITS.keepAfterXmasMs },
     gifts, now: t, revealed, owner,
     email: owner ? { set: !!tree.email, verified: !!tree.email_verified, address: tree.email ? maskEmail(tree.email) : null } : undefined,
   });
@@ -157,6 +173,7 @@ async function setEmail(req, env, ctx) {
     return json({ ok: true, removed: true });
   }
   const email = emailOf(b.email);
+  if (b.consent !== true) throw new HttpError(400, "Please tick the box to agree to gift alert emails.");
   const code = randomId(16);
   await env.DB.prepare("UPDATE trees SET email = ?, email_verified = 0, confirm_code = ? WHERE id = ?").bind(email, code, tree.id).run();
   ctx.waitUntil(sendConfirm(env, { id: tree.id, name: tree.name, ownerName: tree.owner_name, email, code, key: null }));
@@ -183,6 +200,17 @@ async function confirmEmail(env, url) {
     status = "ok";
   } else if (tree && tree.email_verified) status = "ok";
   return Response.redirect(`${env.SITE}/tree/?t=${encodeURIComponent(id)}&confirmed=${status}`, 302);
+}
+
+// One-click "turn off these alerts" from any email, without the owner key. The link carries a signature
+// of the tree id; the page asks once more before posting here, so link scanners can't turn alerts off.
+async function unsubSig(env, id) { return (await sha(`${env.SALT || "lab"}:unsubscribe:${id}`)).slice(0, 24); }
+async function unsubscribe(req, env) {
+  const b = await body(req);
+  const id = String(b.t || "");
+  if (!b.s || b.s !== (await unsubSig(env, id))) throw new HttpError(403, "That link didn't work.");
+  await env.DB.prepare("UPDATE trees SET email = NULL, email_verified = 0, confirm_code = NULL WHERE id = ?").bind(id).run();
+  return json({ ok: true });
 }
 
 /* ---------------- gifts ---------------- */
@@ -249,6 +277,7 @@ async function mail(env, { to, subject, html, text }) {
 function ownerLink(env, id, key) { return `${env.SITE}/tree/?t=${id}${key ? "#k=" + key : ""}`; }
 
 async function sendConfirm(env, { id, name, ownerName, email, code, key }) {
+  const f = await footer(env, id, "You're getting this because someone entered this address for gift alerts on Gift Tree (lab.aarnavk.co.in).");
   const confirm = `${env.SITE}/api/confirm?t=${id}&c=${code}`;
   const share = `${env.SITE}/tree/?t=${id}`;
   const keyPart = key ? `
@@ -263,12 +292,13 @@ async function sendConfirm(env, { id, name, ownerName, email, code, key }) {
       <p style="margin:22px 0"><a href="${confirm}" style="background:#ffd75e;color:#16181d;border:2px solid #16181d;border-radius:12px;padding:12px 20px;font-weight:700;text-decoration:none;display:inline-block">Yes, send me gift alerts</a></p>
       <p style="margin:18px 0 6px"><b>Share this link with friends</b> so they can leave gifts:</p>
       <p style="margin:0"><a href="${share}">${esc(share)}</a></p>${keyPart}
-      <p style="color:#666;font-size:13px;margin-top:24px">Gifts stay wrapped until Christmas Day. Didn't make a tree? Ignore this email and you won't hear from us again.</p>`),
-    text: `Hi ${ownerName}, your tree "${name}" is up!\n\nConfirm gift alerts: ${confirm}\n\nShare with friends: ${share}\n${key ? `\nYour private owner link (keep it secret): ${ownerLink(env, id, key)}\n` : ""}\nGifts stay wrapped until Christmas Day. Didn't make a tree? Ignore this email.`,
+      <p style="color:#666;font-size:13px;margin-top:24px">Gifts stay wrapped until Christmas Day. Didn't make a tree? Ignore this email and you won't hear from us again.</p>`, f.html),
+    text: `Hi ${ownerName}, your tree "${name}" is up!\n\nConfirm gift alerts: ${confirm}\n\nShare with friends: ${share}\n${key ? `\nYour private owner link (keep it secret): ${ownerLink(env, id, key)}\n` : ""}\nGifts stay wrapped until Christmas Day. Didn't make a tree? Ignore this email.` + f.text,
   });
 }
 
 async function sendGiftAlert(env, tree, { from, count }) {
+  const f = await footer(env, tree.id, "You're getting this because you turned on gift alerts for your Gift Tree on lab.aarnavk.co.in.");
   const link = `${env.SITE}/tree/?t=${tree.id}`;
   const who = from ? esc(from) : "A Secret Santa";
   await mail(env, {
@@ -279,15 +309,27 @@ async function sendGiftAlert(env, tree, { from, count }) {
       <p><b>${who}</b> left you a gift. You now have <b>${count}</b> gift${count === 1 ? "" : "s"} waiting.</p>
       <p>They stay wrapped until <b>Christmas Day</b>. No peeking!</p>
       <p style="margin:22px 0"><a href="${link}" style="background:#bdeed3;color:#16181d;border:2px solid #16181d;border-radius:12px;padding:12px 20px;font-weight:700;text-decoration:none;display:inline-block">See your tree</a></p>
-      <p style="color:#666;font-size:13px">To open the gifts, use the private owner link you saved when you made the tree.</p>`),
-    text: `${from || "A Secret Santa"} left you a gift under ${tree.name}. You now have ${count} gift(s) waiting. They open on Christmas Day.\n\nSee your tree: ${link}`,
+      <p style="color:#666;font-size:13px">To open the gifts, use the private owner link you saved when you made the tree.</p>`, f.html),
+    text: `${from || "A Secret Santa"} left you a gift under ${tree.name}. You now have ${count} gift(s) waiting. They open on Christmas Day.\n\nSee your tree: ${link}` + f.text,
   });
 }
 
-function emailShell(inner) {
+async function footer(env, id, why) {
+  const off = `${env.SITE}/tree/?t=${id}&unsubscribe=${await unsubSig(env, id)}`;
+  return {
+    off,
+    html: `<p style="color:#666;font-size:12px;line-height:1.5;margin:0">${why}<br>
+      <a href="${off}" style="color:#666">Turn off these emails</a> · <a href="${env.SITE}/privacy/" style="color:#666">Privacy</a> ·
+      Your tree, its gifts and this email address are deleted automatically on 31 January.</p>`,
+    text: `\n\n--\n${why.replace(/<[^>]+>/g, "")}\nTurn off these emails: ${off}\nPrivacy: ${env.SITE}/privacy/\nYour tree, its gifts and this email address are deleted automatically on 31 January.`,
+  };
+}
+
+function emailShell(inner, foot = "") {
   return `<!doctype html><html><body style="margin:0;background:#f6f3ec;font-family:Arial,Helvetica,sans-serif;color:#16181d">
   <div style="max-width:520px;margin:0 auto;padding:28px 18px">
     <div style="background:#fff;border:2px solid #16181d;border-radius:16px;box-shadow:4px 4px 0 #16181d;padding:26px 24px;line-height:1.5">${inner}</div>
+    ${foot ? `<div style="margin-top:16px;padding:0 6px">${foot}</div>` : ""}
     <p style="text-align:center;color:#888;font-size:12px;margin-top:18px">Sent by <a href="https://lab.aarnavk.co.in/" style="color:#888">Aarnav's Lab</a> · this address doesn't read replies</p>
   </div></body></html>`;
 }

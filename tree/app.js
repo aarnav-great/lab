@@ -1,11 +1,12 @@
 // Gift Tree: make a tree, share it, friends leave wrapped gifts, the owner unwraps them on Christmas Day.
-import { OPTIONS, WRAP_OPTIONS, DEFAULT_LOOK, DEFAULT_WRAP, PAPER, RIBBON, treeSVG, giftSVG } from "./art.js";
+import { OPTIONS, WRAP_OPTIONS, DEFAULT_LOOK, DEFAULT_WRAP, PAPER, RIBBON, treeSVG, giftSVG, santaSVG } from "./art.js";
 
 const API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "http://127.0.0.1:8787/api" : "/api";
 const app = document.getElementById("app");
 const params = new URLSearchParams(location.search);
 const treeId = params.get("t");
 const KEYS = "gift-tree-keys";
+const SEEN = "gift-tree-seen";
 
 /* ---------------- small helpers ---------------- */
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -67,6 +68,51 @@ function paintScene(scene, look, gifts, prefix) {
   scene.querySelector(".tree-svg")?.remove();
   scene.insertAdjacentHTML("afterbegin", treeSVG(look, { gifts, idPrefix: prefix }));
   if ((scene.dataset.snow || "") !== look.snow) { scene.dataset.snow = look.snow; snow(scene, look.snow === "on"); }
+}
+
+// The consent box appears (and becomes required) once an email address is typed.
+function consentToggle(form) {
+  const box = form.querySelector(".consent"), cb = box.querySelector("input");
+  const sync = () => { const on = !!form.email.value.trim(); box.hidden = !on; cb.required = on; };
+  form.email.addEventListener("input", sync); sync();
+}
+const fmtDate = (ms) => new Date(ms).toLocaleDateString("en-IN", { day: "numeric", month: "long" });
+
+/* ---------------- sneaky Santa ---------------- */
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+async function sneakySanta(scene, ids) {
+  const slots = ids.map((id) => scene.querySelector(`.gift-slot[data-id="${CSS.escape(id)}"]`)).filter(Boolean);
+  if (!slots.length) return;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { slots.forEach((g) => g.classList.add("new")); return; }
+  slots.forEach((g) => g.classList.add("pending"));
+  const r = scene.getBoundingClientRect();
+  if (r.top < 60 || r.bottom > innerHeight) {
+    const top = scrollY + r.top - Math.max(70, (innerHeight - r.height) / 2) + Math.max(0, r.height - innerHeight + 70);
+    scrollTo({ top: Math.max(0, top), behavior: "smooth" }); await wait(700);
+  }
+  const santa = document.createElement("div");
+  santa.className = "santa walk";
+  santa.innerHTML = santaSVG() + '<span class="shh">Shh… 🤫</span>';
+  scene.append(santa);
+  // stop just left of the left-most new gift, so he doesn't hide it
+  const box = scene.getBoundingClientRect(), sw = santa.offsetWidth, off = -sw - 24;
+  const giftLeft = Math.min(...slots.map((g) => g.getBoundingClientRect().left - box.left));
+  const stop = Math.max(4, Math.min(giftLeft - sw * 0.8, box.width * 0.5 - sw));
+  const move = (a, b, ms, easing) => santa.animate([{ transform: `translateX(${a}px)` }, { transform: `translateX(${b}px)` }], { duration: ms, easing, fill: "forwards" }).finished;
+  try {
+    await move(off, stop, 2300, "cubic-bezier(.35,.1,.45,1)");
+    santa.classList.replace("walk", "look");
+    await wait(650);
+    santa.querySelector(".shh").classList.add("on");
+    for (const g of slots) { g.classList.remove("pending"); g.classList.add("new"); await wait(260); }
+    await wait(900);
+    santa.querySelector(".shh").classList.remove("on");
+    santa.classList.add("back", "walk");
+    await move(stop, off, 1200, "cubic-bezier(.5,0,.8,.6)");
+  } finally {
+    slots.forEach((g) => g.classList.remove("pending"));
+    santa.remove();
+  }
 }
 
 /* ---------------- option pickers ---------------- */
@@ -141,9 +187,10 @@ function createView() {
           <label class="field">Tree name <small>(optional)</small><input name="name" maxlength="40" placeholder="e.g. Riya's cosy tree"></label>
           <label class="field">Email for gift alerts <small>(optional: we'll email you when a gift arrives, from no-reply@aarnavk.co.in)</small>
             <input name="email" type="email" maxlength="120" autocomplete="email" placeholder="you@example.com"></label>
+          <label class="check consent" hidden><input type="checkbox" name="consent"> <span>Yes, email me gift alerts. I'm 18 or older, or a parent or guardian has said it's OK. <a href="/privacy/" target="_blank">Privacy</a></span></label>
           <p class="err" id="err"></p>
           <div class="actions"><button class="btn" type="submit">🌱 Plant my tree</button></div>
-          <p class="muted-note">Your email is only used for gift alerts and you can remove it any time. Gifts are private: only you can read them, and only from 25 December.</p>
+          <p class="muted-note">We store your name, tree, and email (if you add one) only to run your tree and send gift alerts. Gifts are private: only you can read them, from 25 December. You can turn alerts off or delete your tree any time, and everything is deleted automatically on 31 January. <a href="/privacy/">Privacy</a></p>
         </form>
         ${mine.length ? `<div class="mine"><h3 class="label">Your trees</h3>${mine.map(([id, v]) => `<a href="${esc(ownerUrl(id, v.key))}">🎄 ${esc(v.name || id)} →</a>`).join("")}</div>` : ""}
       </div>
@@ -151,13 +198,14 @@ function createView() {
   const scene = $("#scene");
   const paint = () => paintScene(scene, look, [], "new");
   $("#picker").append(lookPicker(look, paint));
+  consentToggle($("#make"));
   paint();
   $("#make").addEventListener("submit", async (e) => {
     e.preventDefault();
     const f = new FormData(e.target), btn = e.target.querySelector("button[type=submit]");
     btn.disabled = true; $("#err").textContent = "";
     try {
-      const r = await api("/tree", { body: { ownerName: f.get("ownerName"), name: f.get("name"), email: f.get("email"), tz: tz(), look } });
+      const r = await api("/tree", { body: { ownerName: f.get("ownerName"), name: f.get("name"), email: f.get("email"), consent: f.get("consent") === "on", tz: tz(), look } });
       const name = f.get("name") || `${f.get("ownerName")}'s tree`;
       saveKey(r.id, r.key, name);
       history.replaceState(null, "", `?t=${r.id}`);
@@ -232,7 +280,15 @@ function render(freshId) {
     </div>`;
   const scene = $("#scene");
   paintScene(scene, tree.look, gifts, tree.id);
-  if (freshId) scene.querySelector(`.gift-slot[data-id="${CSS.escape(freshId)}"]`)?.classList.add("new");
+  // Santa sneaks in with gifts the viewer hasn't seen yet: the one a visitor just sent, or, for the
+  // owner, everything that arrived since their last visit.
+  let fresh = freshId ? [freshId] : [];
+  if (owner) {
+    const seenAll = JSON.parse(localStorage.getItem(SEEN) || "{}"), seen = new Set(seenAll[tree.id] || []);
+    fresh = gifts.filter((g) => !seen.has(g.id)).map((g) => g.id).slice(-4);
+    seenAll[tree.id] = gifts.map((g) => g.id); localStorage.setItem(SEEN, JSON.stringify(seenAll));
+  }
+  if (fresh.length && !render.played?.has(fresh.join())) { (render.played ||= new Set()).add(fresh.join()); sneakySanta(scene, fresh); }
   scene.addEventListener("click", (e) => { const g = e.target.closest(".gift-slot"); if (g) tapGift(g.dataset.id); });
   scene.addEventListener("keydown", (e) => { const g = e.target.closest(".gift-slot"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); tapGift(g.dataset.id); } });
   owner ? ownerSide() : visitorSide();
@@ -275,7 +331,7 @@ function ownerSide() {
     ${gifts.length ? `<h3 class="label" style="margin-top:22px">Gifts</h3><ul class="gift-list">${gifts.slice().reverse().map((g) => `
       <li><span class="dot" style="background:${PAPER[g.wrap.paper]}"></span><span>${g.from ? esc(g.from) : "🤫 Secret Santa"}${revealed && g.opened ? " · opened" : ""}</span>
       ${revealed ? `<button class="btn ghost" data-open="${esc(g.id)}" style="padding:6px 12px">${g.opened ? "Read" : "Unwrap"}</button>` : ""}</li>`).join("")}</ul>` : ""}
-    <p class="muted-note" style="margin-top:22px"><a href="#" id="del">Delete this tree</a></p>`;
+    <p class="muted-note" style="margin-top:22px">🗓️ This tree, its gifts and your email are deleted automatically on ${fmtDate(tree.deleteAt)}. <a href="#" id="del">Delete it now</a> · <a href="/privacy/">Privacy</a></p>`;
   $("#share").onclick = () => shareTree(tree.id, tree.name);
   $("#edit").onclick = decorate;
   $("#alerts").onclick = (e) => { e.preventDefault(); alertsModal(); };
@@ -314,7 +370,7 @@ function giftDesigner() {
       <label class="check"><input type="checkbox" name="anon"> Send as a Secret Santa (hide my name)</label>
       <p class="err" id="gerr"></p>
       <div class="actions"><button class="btn" type="submit">🎄 Put it under the tree</button></div>
-      <p class="muted-note">Only ${esc(state.tree.ownerName)} can read your note, from Christmas Day.</p>
+      <p class="muted-note">Only ${esc(state.tree.ownerName)} can read your note, from Christmas Day. Your name and note are stored only for this and deleted automatically on ${fmtDate(state.tree.deleteAt)}. Please don't put phone numbers, addresses or other private details in it. <a href="/privacy/" target="_blank">Privacy</a></p>
     </form>`);
   const paint = () => { $("#gp", el).innerHTML = `<svg viewBox="-45 -80 90 90">${giftSVG(wrap, 0, 0, 1, "preview")}</svg>`; };
   $("#wp", el).append(wrapPicker(wrap, paint));
@@ -331,7 +387,8 @@ function giftDesigner() {
       const r = await api("/gift", { body: { t: state.tree.id, from: from.value, anonymous: form.anon.checked, message: ta.value, wrap } });
       close();
       await treeView(state.tree.id, { fresh: r.id });
-      toast(state.revealed ? "🎁 Your gift is under the tree!" : "🎁 Your gift is under the tree! It opens on Christmas Day.", 4500);
+      const msg = state.revealed ? "🎁 Your gift is under the tree!" : "🎁 Your gift is under the tree! It opens on Christmas Day.";
+      setTimeout(() => toast(msg, 4500), matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 5600);
     } catch (err) { $("#gerr", el).textContent = err.message; btn.disabled = false; }
   };
 }
@@ -369,13 +426,15 @@ function alertsModal() {
       <p>Get an email from <b>no-reply@aarnavk.co.in</b> when someone leaves you a gift (at most one every 20 minutes).</p>
       ${e.set ? `<p class="muted-note">Now: ${esc(e.address)} ${e.verified ? "✅ confirmed" : "⏳ not confirmed yet: check your inbox"}</p>` : ""}
       <label class="field">Email<input name="email" type="email" maxlength="120" autocomplete="email" placeholder="you@example.com" required></label>
+      <label class="check consent" hidden><input type="checkbox" name="consent"> <span>Yes, email me gift alerts. I'm 18 or older, or a parent or guardian has said it's OK. <a href="/privacy/" target="_blank">Privacy</a></span></label>
       <p class="err" id="aerr"></p>
       <div class="actions"><button class="btn" type="submit">${e.set ? "Change email" : "Turn on alerts"}</button>${e.set ? `<button class="btn ghost" type="button" id="off">Turn off</button>` : ""}</div>
     </form>`, { narrow: true });
   const form = $("#af", el);
+  consentToggle(form);
   form.onsubmit = async (ev) => {
     ev.preventDefault();
-    try { await api("/tree/email", { body: { t: state.tree.id, email: form.email.value }, key: state.key }); close(); toast("📬 Check your inbox to confirm."); treeView(state.tree.id); }
+    try { await api("/tree/email", { body: { t: state.tree.id, email: form.email.value, consent: form.consent.checked }, key: state.key }); close(); toast("📬 Check your inbox to confirm."); treeView(state.tree.id); }
     catch (err) { $("#aerr", el).textContent = err.message; }
   };
   $("#off", el)?.addEventListener("click", async () => { await api("/tree/email", { body: { t: state.tree.id, email: "" }, key: state.key }); close(); toast("Gift alerts are off."); treeView(state.tree.id); });
@@ -433,4 +492,17 @@ function confetti() {
 if (params.get("confirmed") === "ok") toast("✅ Gift alerts are on! We'll email you when a gift arrives.", 5000);
 if (params.get("confirmed") === "bad") toast("That confirmation link didn't work. Try turning alerts on again.", 5000);
 if (params.has("confirmed")) { params.delete("confirmed"); history.replaceState(null, "", location.pathname + (params.toString() ? "?" + params : "") + location.hash); }
+if (treeId && params.get("unsubscribe")) {
+  const sig = params.get("unsubscribe");
+  params.delete("unsubscribe"); history.replaceState(null, "", location.pathname + "?" + params);
+  setTimeout(() => {
+    const { el, close } = modal(`<h2>✉️ Turn off gift alerts?</h2><p>You won't get any more emails about this tree. The tree and its gifts stay as they are.</p>
+      <p class="err" id="uerr"></p><div class="actions"><button class="btn" id="uoff">Turn off emails</button><button class="btn ghost" id="ukeep">Keep them</button></div>`, { narrow: true });
+    $("#ukeep", el).onclick = close;
+    $("#uoff", el).onclick = async () => {
+      try { await api("/unsubscribe", { body: { t: treeId, s: sig } }); close(); toast("✅ Done. You won't get any more emails about this tree.", 5000); if (state?.owner) treeView(treeId); }
+      catch (e) { $("#uerr", el).textContent = e.message; }
+    };
+  }, 400);
+}
 treeId ? treeView(treeId) : createView();

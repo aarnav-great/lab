@@ -5,21 +5,42 @@
   if (!xmas) return;
   document.documentElement.classList.add("xmas");
 
-  // string of lights under the header
+  // A string of old-style bulbs hanging from a sagging wire under the header. Drawn to the real width
+  // (no stretching), redrawn on resize, with small random tilts so it looks hand-hung.
   function lights() {
     var nav = document.querySelector(".nav");
-    if (!nav || nav.querySelector(".xmas-lights")) return;
-    var cols = ["#ff5a5f", "#ffd75e", "#4cd38a", "#4fa3ff", "#c77dff"], n = 40, s = "";
-    for (var i = 0; i < n; i++) {
-      var x = (i + 0.5) * (1000 / n), c = cols[i % cols.length];
-      s += '<circle cx="' + x + '" cy="' + (i % 2 ? 15 : 12) + '" r="5" fill="' + c + '" stroke="#16181d" stroke-width="1.5" style="color:' + c + ';animation-delay:' + (Math.random() * 2).toFixed(2) + 's"/>';
+    if (!nav) return;
+    var wrap = nav.querySelector(".xmas-lights");
+    if (!wrap) {
+      wrap = document.createElement("div");
+      wrap.className = "xmas-lights";
+      wrap.setAttribute("aria-hidden", "true");
+      nav.appendChild(wrap);
     }
-    var wrap = document.createElement("div");
-    wrap.className = "xmas-lights";
-    wrap.setAttribute("aria-hidden", "true");
-    wrap.innerHTML = '<svg viewBox="0 0 1000 26" preserveAspectRatio="none"><path d="M0 4 Q12.5 12 25 4 T50 4 T75 4 T100 4 T125 4 T150 4 T175 4 T200 4 T225 4 T250 4 T275 4 T300 4 T325 4 T350 4 T375 4 T400 4 T425 4 T450 4 T475 4 T500 4 T525 4 T550 4 T575 4 T600 4 T625 4 T650 4 T675 4 T700 4 T725 4 T750 4 T775 4 T800 4 T825 4 T850 4 T875 4 T900 4 T925 4 T950 4 T975 4 T1000 4" fill="none" stroke="#16181d" stroke-width="1.5"/>' + s + "</svg>";
-    nav.appendChild(wrap);
+    var W = nav.clientWidth, span = W < 600 ? 74 : 104, n = Math.max(3, Math.round(W / span)), step = W / n;
+    var cols = ["#ff4d5a", "#ffc93c", "#38c172", "#3b9cff", "#ff8a3d", "#c86bff"];
+    var seed = 7, rnd = function () { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+    var d = "M0 2", bulbs = "", hooks = "", k = 0;
+    for (var i = 0; i < n; i++) {
+      var x0 = i * step, x1 = x0 + step, sag = 12 + rnd() * 7, cx = x0 + step / 2, cy = 2 + sag * 2;
+      d += " Q" + cx.toFixed(1) + " " + cy.toFixed(1) + " " + x1.toFixed(1) + " 2";
+      hooks += '<circle class="hook" cx="' + x1.toFixed(1) + '" cy="2" r="2.2"/>';
+      [0.3, 0.7].forEach(function (t) {
+        var x = (1 - t) * (1 - t) * x0 + 2 * t * (1 - t) * cx + t * t * x1;
+        var y = (1 - t) * (1 - t) * 2 + 2 * t * (1 - t) * cy + t * t * 2;
+        var slope = 2 * (1 - t) * (cy - 2) + 2 * t * (2 - cy);
+        var r = Math.atan2(slope, step) * 57.3 * 0.5 + (rnd() * 14 - 7);
+        var c = cols[k % cols.length];
+        bulbs += '<g transform="translate(' + x.toFixed(1) + " " + y.toFixed(1) + ')"><g class="bulb" style="--r:' + r.toFixed(1) + 'deg;animation-delay:-' + (rnd() * 4).toFixed(2) + 's">' +
+          '<rect class="cap" x="-3" y="-1" width="6" height="6" rx="1.2"/>' +
+          '<path class="glass" style="color:' + c + ";animation-delay:-" + (rnd() * 2.6).toFixed(2) + 's" fill="' + c + '" d="M-3.6 5 C-7.5 9 -6.5 18 0 21.5 C6.5 18 7.5 9 3.6 5 Z"/>' +
+          '<ellipse class="shine" cx="-1.8" cy="11" rx="1.1" ry="3"/></g></g>';
+        k++;
+      });
+    }
+    wrap.innerHTML = '<svg width="' + W + '" height="40" viewBox="0 0 ' + W + ' 40"><path class="wire" d="' + d + '"/>' + hooks + bulbs + "</svg>";
   }
+  var rt; addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(lights, 150); });
 
   // gentle snow over the page (not on pages with their own snow)
   function snow() {

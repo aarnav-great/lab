@@ -270,3 +270,36 @@ export function giftsLayer(gifts, prefix = "t") {
   }
   return s;
 }
+
+/* A sneaky Santa (facing right) for gift deliveries. Original drawing, viewBox 0 0 120 150. */
+export function santaSVG() {
+  const L = 'stroke="#16181d" stroke-width="2.5" stroke-linejoin="round"';
+  return `<svg class="santa-svg" viewBox="0 0 120 150" aria-hidden="true">
+  <g class="santa-bob">
+    <path d="M14 70 C1 80 3 110 21 115 C39 120 53 104 47 82 C43 69 27 63 14 70Z" fill="#a8743f" ${L}/>
+    <path d="M22 84 C28 92 36 92 42 86" fill="none" stroke="#7a5229" stroke-width="2"/>
+    <path d="M24 67 L31 58 L38 66" fill="#a8743f" ${L}/>
+    <rect x="15" y="92" width="9" height="9" rx="2" fill="#e0464a" ${L} transform="rotate(-12 19 96)"/>
+    <g class="santa-leg l1"><rect x="45" y="110" width="12" height="20" fill="#e0464a" ${L}/><ellipse cx="55" cy="133" rx="11" ry="6" fill="#16181d"/></g>
+    <g class="santa-leg l2"><rect x="67" y="110" width="12" height="20" fill="#c93a3e" ${L}/><ellipse cx="77" cy="133" rx="11" ry="6" fill="#16181d"/></g>
+    <path d="M34 113 C30 80 44 62 66 62 C88 62 99 84 94 113 Z" fill="#e0464a" ${L}/>
+    <rect x="32" y="106" width="64" height="11" rx="5.5" fill="#fff" ${L}/>
+    <rect x="36" y="88" width="58" height="9" fill="#16181d"/>
+    <rect x="59" y="86" width="13" height="13" rx="2.5" fill="none" stroke="#ffd75e" stroke-width="3"/>
+    <path d="M44 74 C38 84 40 96 48 100" fill="none" stroke="#16181d" stroke-width="13" stroke-linecap="round"/>
+    <path d="M44 74 C38 84 40 96 48 100" fill="none" stroke="#e0464a" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="72" cy="42" r="16" fill="#f7c9a3" ${L}/>
+    <path d="M56 43 C55 63 69 72 77 67 C88 69 93 56 89 43 C84 52 62 52 56 43Z" fill="#fff" ${L}/>
+    <path d="M67 50 q6 -5 11 0 q6 -5 11 0" fill="#fff" ${L}/>
+    <circle cx="80" cy="45" r="3.6" fill="#f08a8a" ${L}/>
+    <g class="santa-eyes"><ellipse cx="74" cy="37" rx="1.9" ry="2.5" fill="#16181d"/><ellipse cx="84" cy="37" rx="1.9" ry="2.5" fill="#16181d"/></g>
+    <path d="M71 31 q3 -3 6 -1 M81 31 q3 -3 6 -1" fill="none" stroke="#16181d" stroke-width="2" stroke-linecap="round"/>
+    <path d="M54 33 C58 15 80 9 96 18 C103 22 105 29 104 35 C99 29 93 28 89 31 Z" fill="#e0464a" ${L}/>
+    <rect x="52" y="28" width="40" height="10" rx="5" fill="#fff" ${L}/>
+    <circle cx="104" cy="37" r="5.5" fill="#fff" ${L}/>
+    <path d="M86 78 C98 72 100 62 92 55" fill="none" stroke="#16181d" stroke-width="13" stroke-linecap="round"/>
+    <path d="M86 78 C98 72 100 62 92 55" fill="none" stroke="#e0464a" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="90" cy="54" r="6.5" fill="#2fa463" ${L}/>
+    <path d="M90 48 L90 40" stroke="#2fa463" stroke-width="4" stroke-linecap="round"/>
+  </g></svg>`;
+}
