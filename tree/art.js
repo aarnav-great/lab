@@ -371,12 +371,19 @@ export function santaSVG() {
       ${fur("M80 38 C78 30 84 27 88 30 C92 26 98 27 100 30 C104 26 110 27 112 30 C116 26 122 27 124 31 C128 28 134 30 133 36 C136 40 133 45 128 44 C112 40 96 41 84 45 C79 45 78 41 80 38 Z")}
     </g>
 
-    <!-- front arm: gloved finger to his lips -->
-    <path d="M112 104 C126 104 134 96 130 84" fill="none" stroke="#1b1d24" stroke-width="19" stroke-linecap="round"/>
-    <path d="M112 104 C126 104 134 96 130 84" fill="none" stroke="url(#sx-coat)" stroke-width="13.5" stroke-linecap="round"/>
-    <path d="M122 90 C126 92 133 90 136 86" fill="none" stroke="#1b1d24" stroke-width="12" stroke-linecap="round"/>
-    <path d="M122 90 C126 92 133 90 136 86" fill="none" stroke="url(#sx-fur)" stroke-width="7.5" stroke-linecap="round"/>
-    <path d="M122 80 C119 76 121 71 125 71 L123.5 59 C123 55.5 128 55 128.5 58.5 L130 70 C134 70 136 75 133.5 80 C131 84 125 84 122 80 Z" fill="url(#sx-fur)" ${K}/>
-    <path d="M124 77 C126 78 129 78 131 76" fill="none" stroke="#9aa6b5" stroke-width="1.4" stroke-linecap="round"/>
+    <!-- front arm: hugging a wrapped present -->
+    <path d="M112 100 C126 104 132 112 128 122" fill="none" stroke="#1b1d24" stroke-width="19" stroke-linecap="round"/>
+    <path d="M112 100 C126 104 132 112 128 122" fill="none" stroke="url(#sx-coat)" stroke-width="13.5" stroke-linecap="round"/>
+    <g transform="rotate(-8 136 112)">
+      <rect x="122" y="96" width="30" height="27" rx="3" fill="#2fa463" ${K}/>
+      <path d="M137 96 v27 M122 109.5 h30" stroke="#ffd75e" stroke-width="4.5"/>
+      <path d="M137 96 v27 M122 109.5 h30" stroke="#1b1d24" stroke-width="1" opacity=".25"/>
+      <path d="M137 96 C130 86 122 90 127 95 C129 97 133 97 137 96 C141 86 150 89 146 95 C144 97 140 97 137 96 Z" fill="#ffd75e" ${K}/>
+      <circle cx="137" cy="96" r="3" fill="#f4c542" ${K}/>
+      <path d="M126 100 l5 0" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+    </g>
+    <path d="M122 118 C121 113 125 109 130 110 C135 111 137 116 135 121 C133 125 125 125 122 118 Z" fill="url(#sx-fur)" ${K}/>
+    <path d="M118 124 C121 120 127 119 131 121" fill="none" stroke="#1b1d24" stroke-width="11" stroke-linecap="round"/>
+    <path d="M118 124 C121 120 127 119 131 121" fill="none" stroke="url(#sx-fur)" stroke-width="6.5" stroke-linecap="round"/>
   </g></svg>`;
 }
