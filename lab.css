@@ -1,0 +1,28 @@
+/* Lab styles. The base look (colours, cards, buttons, dark mode) comes from the main site:
+   https://aarnavk.co.in/css/style.css, so the lab always matches it. */
+.lab-head { display: grid; gap: 10px; margin-bottom: 34px; }
+.lab-head h1 { font: 800 clamp(38px, 6vw, 60px)/1.05 "Bricolage Grotesque", sans-serif; margin: 0; }
+.lab-head p { margin: 0; color: var(--muted); max-width: 60ch; }
+.flask { display: inline-block; transform-origin: 50% 90%; animation: bubble 2.4s ease-in-out infinite; }
+@keyframes bubble { 50% { transform: rotate(-8deg) translateY(-3px); } }
+
+.experiments { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+.exp { display: flex; flex-direction: column; text-decoration: none; color: inherit; overflow: hidden; padding: 0; transition: transform .2s, box-shadow .2s; }
+.exp:hover { transform: translate(-3px, -3px); box-shadow: 7px 7px 0 var(--shadow); }
+.exp .art { height: 120px; display: grid; place-items: center; font-size: 54px; border-bottom: 2px solid var(--line); }
+.exp .txt { padding: 18px 20px 20px; display: grid; gap: 8px; }
+.exp h2 { font: 800 21px "Bricolage Grotesque", sans-serif; margin: 0; }
+.exp p { margin: 0; color: var(--muted); }
+.exp.soon { opacity: .6; pointer-events: none; border-style: dashed; }
+.lab-back { margin-top: 36px; text-align: center; }
+
+/* inside an experiment */
+.tool { display: grid; gap: 20px; }
+.tool label { display: grid; gap: 6px; font-weight: 600; font-size: 14px; }
+.tool input[type=number], .tool input[type=range] { width: 100%; }
+.tool input[type=number] { font: 600 18px Inter, sans-serif; padding: 10px 12px; border: 2px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); }
+.controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+.big { font: 800 clamp(30px, 5vw, 44px)/1.1 "Bricolage Grotesque", sans-serif; margin: 0; }
+.note { font-size: 13px; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .flask { animation: none; } }
+.tool input[type=range] { accent-color: var(--ink); }
