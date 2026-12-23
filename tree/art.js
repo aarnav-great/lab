@@ -271,35 +271,112 @@ export function giftsLayer(gifts, prefix = "t") {
   return s;
 }
 
-/* A sneaky Santa (facing right) for gift deliveries. Original drawing, viewBox 0 0 120 150. */
+/* A sneaky Santa (facing right, tiptoeing, finger to his lips) for gift deliveries.
+   Original drawing, viewBox 0 0 170 200. Classes used by tree.css: santa-bob, santa-leg l1/l2, santa-eyes. */
 export function santaSVG() {
-  const L = 'stroke="#16181d" stroke-width="2.5" stroke-linejoin="round"';
-  return `<svg class="santa-svg" viewBox="0 0 120 150" aria-hidden="true">
+  const K = 'stroke="#1b1d24" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"';
+  const fur = (d) => `<path d="${d}" fill="url(#sx-fur)" ${K}/>`;
+  return `<svg class="santa-svg" viewBox="0 0 170 200" aria-hidden="true">
+  <defs>
+    <linearGradient id="sx-coat" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6b6b"/><stop offset=".55" stop-color="#e23b44"/><stop offset="1" stop-color="#b52531"/></linearGradient>
+    <linearGradient id="sx-pants" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8333e"/><stop offset="1" stop-color="#a81f2b"/></linearGradient>
+    <linearGradient id="sx-fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe6ef"/></linearGradient>
+    <radialGradient id="sx-skin" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#ffe2cc"/><stop offset="1" stop-color="#f0b18c"/></radialGradient>
+    <linearGradient id="sx-sack" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d39a5a"/><stop offset="1" stop-color="#94602f"/></linearGradient>
+    <linearGradient id="sx-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset=".5" stop-color="#f4c542"/><stop offset="1" stop-color="#c8901c"/></linearGradient>
+    <linearGradient id="sx-boot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3d47"/><stop offset="1" stop-color="#15161b"/></linearGradient>
+  </defs>
   <g class="santa-bob">
-    <path d="M14 70 C1 80 3 110 21 115 C39 120 53 104 47 82 C43 69 27 63 14 70Z" fill="#a8743f" ${L}/>
-    <path d="M22 84 C28 92 36 92 42 86" fill="none" stroke="#7a5229" stroke-width="2"/>
-    <path d="M24 67 L31 58 L38 66" fill="#a8743f" ${L}/>
-    <rect x="15" y="92" width="9" height="9" rx="2" fill="#e0464a" ${L} transform="rotate(-12 19 96)"/>
-    <g class="santa-leg l1"><rect x="45" y="110" width="12" height="20" fill="#e0464a" ${L}/><ellipse cx="55" cy="133" rx="11" ry="6" fill="#16181d"/></g>
-    <g class="santa-leg l2"><rect x="67" y="110" width="12" height="20" fill="#c93a3e" ${L}/><ellipse cx="77" cy="133" rx="11" ry="6" fill="#16181d"/></g>
-    <path d="M34 113 C30 80 44 62 66 62 C88 62 99 84 94 113 Z" fill="#e0464a" ${L}/>
-    <rect x="32" y="106" width="64" height="11" rx="5.5" fill="#fff" ${L}/>
-    <rect x="36" y="88" width="58" height="9" fill="#16181d"/>
-    <rect x="59" y="86" width="13" height="13" rx="2.5" fill="none" stroke="#ffd75e" stroke-width="3"/>
-    <path d="M44 74 C38 84 40 96 48 100" fill="none" stroke="#16181d" stroke-width="13" stroke-linecap="round"/>
-    <path d="M44 74 C38 84 40 96 48 100" fill="none" stroke="#e0464a" stroke-width="8" stroke-linecap="round"/>
-    <circle cx="72" cy="42" r="16" fill="#f7c9a3" ${L}/>
-    <path d="M56 43 C55 63 69 72 77 67 C88 69 93 56 89 43 C84 52 62 52 56 43Z" fill="#fff" ${L}/>
-    <path d="M67 50 q6 -5 11 0 q6 -5 11 0" fill="#fff" ${L}/>
-    <circle cx="80" cy="45" r="3.6" fill="#f08a8a" ${L}/>
-    <g class="santa-eyes"><ellipse cx="74" cy="37" rx="1.9" ry="2.5" fill="#16181d"/><ellipse cx="84" cy="37" rx="1.9" ry="2.5" fill="#16181d"/></g>
-    <path d="M71 31 q3 -3 6 -1 M81 31 q3 -3 6 -1" fill="none" stroke="#16181d" stroke-width="2" stroke-linecap="round"/>
-    <path d="M54 33 C58 15 80 9 96 18 C103 22 105 29 104 35 C99 29 93 28 89 31 Z" fill="#e0464a" ${L}/>
-    <rect x="52" y="28" width="40" height="10" rx="5" fill="#fff" ${L}/>
-    <circle cx="104" cy="37" r="5.5" fill="#fff" ${L}/>
-    <path d="M86 78 C98 72 100 62 92 55" fill="none" stroke="#16181d" stroke-width="13" stroke-linecap="round"/>
-    <path d="M86 78 C98 72 100 62 92 55" fill="none" stroke="#e0464a" stroke-width="8" stroke-linecap="round"/>
-    <circle cx="90" cy="54" r="6.5" fill="#2fa463" ${L}/>
-    <path d="M90 48 L90 40" stroke="#2fa463" stroke-width="4" stroke-linecap="round"/>
+    <!-- sack on his back, with toys peeking out -->
+    <g>
+      
+      <path d="M35 54 C31 46 34 40 39 38" fill="none" stroke="#1b1d24" stroke-width="7" stroke-linecap="round"/>
+      <path d="M35 54 C31 46 34 40 39 38" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M35 54 C31 46 34 40 39 38" fill="none" stroke="#e23b44" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="3 4"/>
+      <rect x="42" y="42" width="15" height="13" rx="2" fill="#4f8cf0" ${K} transform="rotate(12 49 48)"/>
+      <path d="M49 41 L50 56 M42 49 L57 51" stroke="#ffd75e" stroke-width="2.4" transform="rotate(12 49 48)"/>
+      <circle cx="28" cy="52" r="6" fill="#b9814b" ${K}/><circle cx="28" cy="52" r="2.6" fill="#e9b98a"/>
+      <path d="M22 58 C6 78 4 126 26 140 C48 154 76 142 78 116 C80 92 66 66 50 54 C40 48 30 50 22 58 Z" fill="url(#sx-sack)" ${K}/>
+      <path d="M26 66 C34 60 46 60 54 66" fill="none" stroke="#7b4f26" stroke-width="2"/>
+      <path d="M14 96 C12 112 18 128 30 134" fill="none" stroke="#f0c48f" stroke-width="2.4" opacity=".6"/>
+      <g transform="rotate(-10 40 112)"><rect x="30" y="102" width="22" height="18" rx="4" fill="#6f9b4f" ${K}/>
+        <path d="M33 105 h16 M33 117 h16 M33 105 v12 M49 105 v12" stroke="#e8f3d8" stroke-width="1.3" stroke-dasharray="2.2 2.2" fill="none"/></g>
+      <path d="M30 56 C36 52 46 52 52 57" fill="none" stroke="#7b4f26" stroke-width="5" stroke-linecap="round"/>
+    </g>
+
+    <!-- back leg, on tiptoe -->
+    <g class="santa-leg l2">
+      <path d="M70 150 L66 172" stroke="#1b1d24" stroke-width="17" stroke-linecap="round"/>
+      <path d="M70 150 L66 172" stroke="url(#sx-pants)" stroke-width="12" stroke-linecap="round"/>
+      <path d="M56 174 C56 168 62 166 70 166 C76 166 80 170 80 176 C80 184 70 188 60 186 C55 185 54 180 56 174 Z" fill="url(#sx-boot)" ${K}/>
+      ${fur("M57 168 C62 163 72 163 77 167 C78 171 76 173 74 173 C68 170 62 170 58 173 C55 172 55 170 57 168 Z")}
+    </g>
+
+    <!-- back arm, gripping the sack -->
+    <path d="M78 96 C68 88 60 76 56 62" fill="none" stroke="#1b1d24" stroke-width="19" stroke-linecap="round"/>
+    <path d="M78 96 C68 88 60 76 56 62" fill="none" stroke="url(#sx-coat)" stroke-width="13.5" stroke-linecap="round"/>
+    <circle cx="55" cy="58" r="8.5" fill="url(#sx-fur)" ${K}/>
+    <path d="M50 54 C54 51 60 52 62 56" fill="none" stroke="#1b1d24" stroke-width="1.6"/>
+
+    <!-- coat -->
+    <path d="M62 152 C52 128 56 98 74 84 C92 70 122 76 132 100 C140 120 136 142 128 154 Z" fill="url(#sx-coat)" ${K}/>
+    <path d="M78 92 C72 104 70 122 74 140" fill="none" stroke="#ff9a9a" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+    <path d="M110 84 C120 98 124 126 118 152" fill="none" stroke="#1b1d24" stroke-width="13" stroke-linecap="round"/>
+    <path d="M110 84 C120 98 124 126 118 152" fill="none" stroke="url(#sx-fur)" stroke-width="8.5" stroke-linecap="round"/>
+    <!-- belt -->
+    <path d="M58 122 C80 130 112 132 136 122 L136 132 C112 142 80 140 59 132 Z" fill="#23252d" ${K}/>
+    <rect x="104" y="122" width="17" height="16" rx="3" fill="url(#sx-gold)" ${K}/>
+    <rect x="109" y="127" width="7" height="6" rx="1.2" fill="#23252d"/>
+    <path d="M106.5 125 l4 0" stroke="#fffbe0" stroke-width="1.6" stroke-linecap="round"/>
+    <!-- fluffy hem -->
+    ${fur("M58 146 C56 152 60 158 66 157 C68 162 76 163 79 159 C83 164 91 164 94 159 C98 164 106 164 109 159 C113 163 121 162 123 157 C129 158 133 152 130 146 C108 152 80 152 58 146 Z")}
+
+    <!-- front leg, stepping softly -->
+    <g class="santa-leg l1">
+      <path d="M104 156 L110 174" stroke="#1b1d24" stroke-width="17" stroke-linecap="round"/>
+      <path d="M104 156 L110 174" stroke="url(#sx-pants)" stroke-width="12" stroke-linecap="round"/>
+      <path d="M100 178 C100 171 106 168 114 168 C124 168 132 172 132 179 C132 185 122 188 110 187 C103 187 100 184 100 178 Z" fill="url(#sx-boot)" ${K}/>
+      <path d="M118 172 C123 172 127 174 128 177" fill="none" stroke="#6b6f7b" stroke-width="1.6" stroke-linecap="round"/>
+      ${fur("M101 171 C106 166 116 166 121 170 C122 174 120 176 118 176 C112 173 106 173 102 176 C99 175 99 173 101 171 Z")}
+    </g>
+
+    <!-- head -->
+    <g>
+      <circle cx="84" cy="54" r="6.5" fill="url(#sx-skin)" ${K}/>
+      <circle cx="106" cy="52" r="23" fill="url(#sx-skin)" ${K}/>
+      <ellipse cx="118" cy="60" rx="6" ry="4" fill="#ff8f8f" opacity=".55"/>
+      <ellipse cx="94" cy="60" rx="5" ry="3.5" fill="#ff8f8f" opacity=".45"/>
+      <!-- beard -->
+      <path d="M84 58 C80 70 84 84 92 90 C96 98 106 100 112 96 C120 100 130 94 130 86 C136 80 134 68 130 58 C124 66 114 70 106 70 C96 70 88 66 84 58 Z" fill="url(#sx-fur)" ${K}/>
+      <path d="M92 78 q4 4 2 9 M102 84 q4 4 1 9 M114 84 q4 3 2 8 M123 78 q3 4 1 8" fill="none" stroke="#c7d1dd" stroke-width="1.8" stroke-linecap="round"/>
+      <!-- shifty eyes looking back over his shoulder -->
+      <g class="santa-eyes">
+        <ellipse cx="104" cy="47" rx="4.2" ry="4.6" fill="#fff" stroke="#1b1d24" stroke-width="1.6"/>
+        <ellipse cx="119" cy="47" rx="4.2" ry="4.6" fill="#fff" stroke="#1b1d24" stroke-width="1.6"/>
+        <circle cx="102.4" cy="48" r="2.3" fill="#1b1d24"/><circle cx="117.4" cy="48" r="2.3" fill="#1b1d24"/>
+        <circle cx="101.7" cy="47.2" r=".8" fill="#fff"/><circle cx="116.7" cy="47.2" r=".8" fill="#fff"/>
+      </g>
+      <path d="M99.5 45 C101 42 106 41.5 108.5 44.5 L108.5 46 C105 44 102 44.4 99.5 46.4 Z" fill="#f0b18c"/>
+      <path d="M114.5 44.5 C117 41.5 122 42 123.5 45 L123.5 46.4 C121 44.4 118 44 114.5 46 Z" fill="#f0b18c"/>
+      <path d="M98 40 C101 36 107 36 110 39 M113 39 C116 36 122 36 125 40" fill="none" stroke="#1b1d24" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M98 40 C101 36 107 36 110 39 M113 39 C116 36 122 36 125 40" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+      <!-- nose and moustache -->
+      <path d="M99 66 C94 66 90 62 92 58 C98 60 104 60 110 58 C116 60 122 60 128 58 C130 62 126 66 121 66 C116 67 113 64 110 62 C107 64 104 67 99 66 Z" fill="url(#sx-fur)" ${K}/>
+      <circle cx="111" cy="56" r="5.2" fill="#f59a8c" ${K}/>
+      <circle cx="109.4" cy="54.4" r="1.5" fill="#fff" opacity=".8"/>
+      <!-- floppy hat -->
+      <path d="M84 38 C82 22 92 10 106 8 C92 6 78 12 70 24 C66 30 64 36 66 40 L74 40 C74 32 80 26 88 24 C84 28 84 34 84 38 Z M84 38 C84 22 96 10 110 9 C124 9 134 20 133 36 Z" fill="url(#sx-coat)" ${K}/>
+      <path d="M92 26 C98 18 108 15 118 17" fill="none" stroke="#ff9a9a" stroke-width="2.6" stroke-linecap="round" opacity=".6"/>
+      ${fur("M64 34 C58 34 56 40 58 44 C56 48 60 54 65 52 C68 56 75 54 75 49 C79 46 77 38 72 37 C70 33 66 32 64 34 Z")}
+      ${fur("M80 38 C78 30 84 27 88 30 C92 26 98 27 100 30 C104 26 110 27 112 30 C116 26 122 27 124 31 C128 28 134 30 133 36 C136 40 133 45 128 44 C112 40 96 41 84 45 C79 45 78 41 80 38 Z")}
+    </g>
+
+    <!-- front arm: gloved finger to his lips -->
+    <path d="M112 104 C126 104 134 96 130 84" fill="none" stroke="#1b1d24" stroke-width="19" stroke-linecap="round"/>
+    <path d="M112 104 C126 104 134 96 130 84" fill="none" stroke="url(#sx-coat)" stroke-width="13.5" stroke-linecap="round"/>
+    <path d="M122 90 C126 92 133 90 136 86" fill="none" stroke="#1b1d24" stroke-width="12" stroke-linecap="round"/>
+    <path d="M122 90 C126 92 133 90 136 86" fill="none" stroke="url(#sx-fur)" stroke-width="7.5" stroke-linecap="round"/>
+    <path d="M122 80 C119 76 121 71 125 71 L123.5 59 C123 55.5 128 55 128.5 58.5 L130 70 C134 70 136 75 133.5 80 C131 84 125 84 122 80 Z" fill="url(#sx-fur)" ${K}/>
+    <path d="M124 77 C126 78 129 78 131 76" fill="none" stroke="#9aa6b5" stroke-width="1.4" stroke-linecap="round"/>
   </g></svg>`;
 }
