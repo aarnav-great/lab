@@ -4,9 +4,11 @@
   "main": "src/index.js",
   "compatibility_date": "2026-12-01",
   "routes": [{ "pattern": "lab.aarnavk.co.in/api/*", "zone_name": "aarnavk.co.in" }],
-  "d1_databases": [
-    { "binding": "DB", "database_name": "lab", "database_id": "REPLACE_WITH_D1_ID", "migrations_dir": "migrations" }
-  ],
+  "workers_dev": false,
+  // Trees and gifts live in a SQLite-backed Durable Object (see Store in src/index.js).
+  "durable_objects": { "bindings": [{ "name": "STORE", "class_name": "Store" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Store"] }],
+  "rules": [{ "type": "Text", "globs": ["**/*.sql"], "fallthrough": true }],
   "vars": {
     "SITE": "https://lab.aarnavk.co.in",
     "FROM_NAME": "Aarnav's Lab"

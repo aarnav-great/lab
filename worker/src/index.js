@@ -28,7 +28,47 @@ const WRAP = {
   sticker: ["", "🎄", "⭐", "❄️", "🎅", "🦌", "☃️", "🍪", "💛", "🔔"],
 };
 
+import { DurableObject } from "cloudflare:workers";
+import SCHEMA from "../migrations/0001_init.sql";
+
+// Every request is handled inside one Durable Object that keeps the trees and gifts in its own SQLite
+// storage (built into Workers, so no separate D1 database is needed). One object is plenty for this lab.
 export default {
+  async fetch(req, env) {
+    if (req.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
+    return env.STORE.get(env.STORE.idFromName("gift-tree")).fetch(req);
+  },
+};
+
+export class Store extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    const sql = ctx.storage.sql;
+    ctx.blockConcurrencyWhile(async () => {
+      const exists = sql.exec("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'trees'").toArray().length;
+      if (!exists) for (const stmt of SCHEMA.replace(/--[^\n]*/g, "").split(";")) if (stmt.trim()) sql.exec(stmt);
+    });
+    this.db = d1Shim(ctx.storage);
+  }
+  fetch(req) {
+    return api.fetch(req, { ...this.env, DB: this.db }, { waitUntil: (p) => this.ctx.waitUntil(p) });
+  }
+}
+
+// The small part of the D1 API that this file uses, on top of Durable Object SQLite.
+function d1Shim(storage) {
+  const sql = storage.sql;
+  const stmt = (q, args = []) => ({
+    bind: (...a) => stmt(q, a),
+    first: async (col) => { const r = sql.exec(q, ...args).toArray()[0]; return r ? (col ? r[col] : r) : null; },
+    all: async () => ({ results: sql.exec(q, ...args).toArray() }),
+    run: async () => { const c = sql.exec(q, ...args); c.toArray(); return { meta: { changes: c.rowsWritten } }; },
+    _run: () => sql.exec(q, ...args).toArray(),
+  });
+  return { prepare: (q) => stmt(q), batch: async (list) => storage.transactionSync(() => list.map((s) => s._run())) };
+}
+
+const api = {
   async fetch(req, env, ctx) {
     if (req.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
     const url = new URL(req.url);

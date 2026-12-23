@@ -1,5 +1,5 @@
 -- Gift trees and the gifts under them.
-CREATE TABLE trees (
+CREATE TABLE IF NOT EXISTS trees (
   id              TEXT PRIMARY KEY,         -- short public id used in the share link
   name            TEXT NOT NULL,            -- e.g. "Riya's tree"
   owner_name      TEXT NOT NULL,
@@ -15,7 +15,7 @@ CREATE TABLE trees (
   ip_hash         TEXT
 );
 
-CREATE TABLE gifts (
+CREATE TABLE IF NOT EXISTS gifts (
   id         TEXT PRIMARY KEY,
   tree_id    TEXT NOT NULL REFERENCES trees(id) ON DELETE CASCADE,
   sender     TEXT NOT NULL,
@@ -26,6 +26,6 @@ CREATE TABLE gifts (
   opened_at  INTEGER,
   ip_hash    TEXT
 );
-CREATE INDEX gifts_tree ON gifts(tree_id, created_at);
-CREATE INDEX gifts_ip ON gifts(ip_hash, created_at);
-CREATE INDEX trees_ip ON trees(ip_hash, created_at);
+CREATE INDEX IF NOT EXISTS gifts_tree ON gifts(tree_id, created_at);
+CREATE INDEX IF NOT EXISTS gifts_ip ON gifts(ip_hash, created_at);
+CREATE INDEX IF NOT EXISTS trees_ip ON trees(ip_hash, created_at);
