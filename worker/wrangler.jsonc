@@ -3,7 +3,11 @@
   "name": "lab-api",
   "main": "src/index.js",
   "compatibility_date": "2026-12-01",
-  "routes": [{ "pattern": "lab.aarnavk.co.in/api/*", "zone_name": "aarnavk.co.in" }],
+  "routes": [
+    { "pattern": "lab.aarnavk.co.in/api/*", "zone_name": "aarnavk.co.in" },
+    // tree pages pass through untouched, except that shared links get a personal preview title
+    { "pattern": "lab.aarnavk.co.in/tree/*", "zone_name": "aarnavk.co.in" }
+  ],
   "workers_dev": false,
   // Trees and gifts live in a SQLite-backed Durable Object (see Store in src/index.js).
   "durable_objects": { "bindings": [{ "name": "STORE", "class_name": "Store" }] },

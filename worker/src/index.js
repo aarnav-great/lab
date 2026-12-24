@@ -36,10 +36,48 @@ import SCHEMA from "../migrations/0001_init.sql";
 // storage (built into Workers, so no separate D1 database is needed). One object is plenty for this lab.
 export default {
   async fetch(req, env) {
-    if (req.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
-    return env.STORE.get(env.STORE.idFromName("gift-tree")).fetch(req);
+    const url = new URL(req.url);
+    const store = env.STORE.get(env.STORE.idFromName("gift-tree"));
+    if (url.pathname.startsWith("/api/")) {
+      if (req.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
+      return store.fetch(req);
+    }
+    return treePage(req, url, store);
   },
 };
+
+// Link previews (WhatsApp, iMessage, Telegram...): a shared tree link gets its owner's name in the
+// preview title. The page itself still comes from GitHub Pages; only the <title> and og: tags change.
+async function treePage(req, url, store) {
+  const res = await fetch(req);
+  const id = url.searchParams.get("t");
+  const isPage = /^\/tree\/(index\.html)?$/.test(url.pathname);
+  if (!id || !isPage || req.method !== "GET" || !(res.headers.get("Content-Type") || "").includes("text/html")) return res;
+  let data;
+  try {
+    const r = await store.fetch(new Request(`${url.origin}/api/tree?t=${encodeURIComponent(id)}`));
+    if (!r.ok) return res;
+    data = await r.json();
+  } catch { return res; }
+  const { tree, gifts, revealed } = data;
+  const n = gifts.length;
+  const title = revealed ? `🎄 Merry Christmas from ${tree.ownerName}'s Gift Tree!` : `🎁 Leave ${tree.ownerName} a gift under ${tree.name}!`;
+  const desc = revealed
+    ? `${n} gift${n === 1 ? "" : "s"} under the tree. Make your own Gift Tree for next Christmas.`
+    : `${n ? `${n} gift${n === 1 ? "" : "s"} under the tree so far. ` : ""}Wrap one your way and write a secret note. It stays wrapped until Christmas Day.`;
+  const pageUrl = `${url.origin}/tree/?t=${encodeURIComponent(tree.id)}`;
+  const set = (v) => ({ element(el) { el.setAttribute("content", v); } });
+  const out = new HTMLRewriter()
+    .on("title", { element(el) { el.setInnerContent(`${tree.name} 🎄 | Gift Tree`); } })
+    .on('meta[property="og:title"]', set(title))
+    .on('meta[property="og:description"]', set(desc))
+    .on('meta[name="description"]', set(desc))
+    .on('meta[property="og:url"]', set(pageUrl))
+    .transform(res);
+  const h = new Headers(out.headers);
+  h.set("Cache-Control", "public, max-age=60");
+  return new Response(out.body, { status: out.status, headers: h });
+}
 
 export class Store extends DurableObject {
   constructor(ctx, env) {
