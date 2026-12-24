@@ -18,7 +18,7 @@ const ownerUrl = (id, key) => `${shareUrl(id)}#k=${key}`;
 
 async function api(path, { body, key } = {}) {
   const headers = { "Content-Type": "application/json" };
-  if (key) headers["X-Owner-Key"] = key;
+  if (key) { headers["X-Owner-Key"] = key; headers["X-Owner-TZ"] = tz(); }
   const r = await fetch(API + path, { method: body ? "POST" : "GET", headers, body: body ? JSON.stringify(body) : undefined });
   const data = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(data.error || "Something went wrong. Please try again.");

@@ -177,6 +177,18 @@ async function createTree(req, env, ctx) {
 async function getTree(req, env, url) {
   const tree = await loadTree(env, url.searchParams.get("t"));
   const owner = await isOwner(req, tree);
+  // Gifts open at midnight on 25 December wherever the owner is: when the owner opens their tree from a
+  // device in another time zone (or the tree was made on a device set to the wrong one), follow it.
+  const ownerTz = owner && req.headers.get("X-Owner-TZ");
+  if (ownerTz && ownerTz !== tree.tz) {
+    let ok = true;
+    try { new Intl.DateTimeFormat("en", { timeZone: ownerTz }); } catch { ok = false; }
+    if (ok && ownerTz.length <= 64) {
+      tree.reveal_at = christmasIn(ownerTz, tree.reveal_at);
+      tree.tz = ownerTz;
+      await env.DB.prepare("UPDATE trees SET tz = ?, reveal_at = ? WHERE id = ?").bind(tree.tz, tree.reveal_at, tree.id).run();
+    }
+  }
   const t = now(env);
   const revealed = t >= tree.reveal_at;
   const rows = (await env.DB.prepare("SELECT * FROM gifts WHERE tree_id = ? ORDER BY created_at").bind(tree.id).all()).results;
@@ -383,7 +395,7 @@ function cors(res) {
   const h = new Headers(res.headers);
   h.set("Access-Control-Allow-Origin", "*");
   h.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-  h.set("Access-Control-Allow-Headers", "Content-Type, X-Owner-Key");
+  h.set("Access-Control-Allow-Headers", "Content-Type, X-Owner-Key, X-Owner-TZ");
   return new Response(res.body, { status: res.status, headers: h });
 }
 async function body(req) {
