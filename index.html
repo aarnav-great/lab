@@ -24,7 +24,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://aarnavk.co.in/css/style.css" />
   <link rel="stylesheet" href="/lab.css" />
-  <script src="/lab.js" defer></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -37,7 +36,7 @@
   }
   </script>
 </head>
-<body data-gift-game>
+<body>
   <header class="nav plain">
     <a href="/" class="brand"><span class="brand-coin">₹</span><span>Aarnav's Lab</span></a>
     <nav id="menu" aria-label="Main">
@@ -48,7 +47,6 @@
 
   <main>
     <div class="page">
-      <div class="xmas-banner"><span>🎄 Merry Christmas from the Lab! Make a tree and let friends leave you gifts.</span><span class="count" data-xmas-count></span><a href="/tree/">Make my Gift Tree →</a></div>
       <section class="lab-head">
         <h1><span class="flask" aria-hidden="true">🧪</span> Aarnav's <span class="hl">Lab</span></h1>
         <p>Mini projects, experiments and small tools about money, economics and code. Some are useful, some are just for fun, all are works in progress.</p>
@@ -59,24 +57,16 @@
           ADD A PROJECT: copy one <a class="card exp"> block below, change the link, emoji, title and text.
           The project itself lives in a folder with the same name (copy the _template folder to start).
         -->
-        <a class="card exp festive" href="/tree/">
-          <span class="new">NEW</span>
+        <a class="card exp closed" href="/tree/">
+          <span class="stamp">2026 · CLOSED</span>
           <div class="art tree-art" id="tree-art">🎄</div>
           <div class="txt">
-            <h2>Gift Tree</h2>
-            <p>Decorate your own Christmas tree, share it, and friends leave wrapped gifts with secret notes that unwrap on Christmas Day.</p>
-            <div class="tags"><span class="chip">Christmas</span><span class="chip">Game</span></div>
+            <h2>Gift Tree 2026</h2>
+            <p>Friends left wrapped gifts with secret notes under each other's Christmas trees. Closed for this year: thank you to everyone who joined! Tree owners can still open their gifts until 31 January.</p>
+            <div class="tags"><span class="chip">Christmas</span><span class="chip">Game</span><span class="chip">Closed</span></div>
           </div>
         </a>
 
-        <a class="card exp" href="/compound/">
-          <div class="art" style="background: var(--yellow)">📈</div>
-          <div class="txt">
-            <h2>Compound Interest Race</h2>
-            <p>Start saving at 15 or at 25? Watch how much difference ten years makes.</p>
-            <div class="tags"><span class="chip">Finance</span><span class="chip">PaisaPath</span></div>
-          </div>
-        </a>
 
         <div class="card exp soon" aria-hidden="true">
           <div class="art" style="background: var(--lilac)">🛠️</div>

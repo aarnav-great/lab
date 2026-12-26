@@ -152,6 +152,7 @@ const api = {
 
 async function createTree(req, env, ctx) {
   const b = await body(req);
+  if (env.CLOSED === "true") throw new HttpError(403, "Gift Tree 2026 is closed. See you next Christmas! 🎄");
   const ip = await ipHash(req, env);
   const t = now(env);
   const recent = await env.DB.prepare("SELECT COUNT(*) AS n FROM trees WHERE ip_hash = ? AND created_at > ?")
@@ -199,7 +200,7 @@ async function getTree(req, env, url) {
   });
   return json({
     tree: { id: tree.id, name: tree.name, ownerName: tree.owner_name, look: clean(JSON.parse(tree.look), LOOK), revealAt: tree.reveal_at, tz: tree.tz, deleteAt: tree.reveal_at + LIMITS.keepAfterXmasMs },
-    gifts, now: t, revealed, owner,
+    gifts, now: t, revealed, owner, closed: env.CLOSED === "true",
     email: owner ? { set: !!tree.email, verified: !!tree.email_verified, address: tree.email ? maskEmail(tree.email) : null } : undefined,
   });
 }
@@ -267,6 +268,7 @@ async function unsubscribe(req, env) {
 
 async function sendGift(req, env, ctx) {
   const b = await body(req);
+  if (env.CLOSED === "true") throw new HttpError(403, "Gift Tree 2026 is closed. See you next Christmas! 🎄");
   const tree = await loadTree(env, b.t);
   const ip = await ipHash(req, env);
   const t = now(env);

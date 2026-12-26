@@ -53,7 +53,6 @@
     @media (prefers-reduced-motion: reduce) { .nf-coin, .receipt, .stamp { animation: none; } }
   </style>
   <link rel="stylesheet" href="/lab.css" />
-  <script src="/lab.js" defer></script>
 </head>
 <body>
   <header class="nav plain">
@@ -99,7 +98,7 @@
       document.getElementById("year").textContent = new Date().getFullYear();
 
       // "Did you mean …?" — closest section to the first part of the address (handles typos like /acheivements)
-      var pages = { tree: "Gift Tree", compound: "Compound Interest Race" };
+      var pages = { tree: "Gift Tree 2026" };
       function dist(a, b) {
         var d = [], i, j;
         for (i = 0; i <= a.length; i++) { d[i] = [i]; }

@@ -32,8 +32,8 @@ Make a Christmas tree, share the link, friends leave wrapped gifts with notes, t
   owner's Gmail (`worker/mailer.gs`, about 100 emails a day). The Worker needs the secrets `MAILER_URL` and `MAILER_SECRET`.
   Owners must confirm their email first; alerts are sent at most once every 20 minutes per tree.
 - **Limits:** 6 trees per visitor per day, 25 gifts per visitor per hour, 300 gifts per tree, 600-character notes.
-- **Christmas mode** for the whole lab (snow, lights, Santa hat) is in `lab.js` + `lab.css`; it turns on
-  from 1 December to 6 January. Add `?xmas=1` to any lab address to preview it at other times.
+- **Closed for 2026:** `"CLOSED": "true"` in `worker/wrangler.jsonc` stops new trees and gifts (owners can still open
+  theirs). Set it to `"false"` and redeploy to reopen next Christmas.
 - **Privacy (DPDP Act 2023):** `/privacy/` explains what's stored. Email alerts need a ticked consent box (with an
   under-18 parent line), every email has a "Turn off these emails" link (`?unsubscribe=` on the tree page, then
   `POST /api/unsubscribe`), and everything is deleted automatically on 31 January by a Durable Object alarm.

@@ -171,7 +171,28 @@ function modal(html, { narrow } = {}) {
 /* ======================================================================
    1) No tree in the address: make a new one
    ====================================================================== */
+const CLOSED = true; // Gift Tree 2026 is over: no new trees or gifts
+
+function closedView() {
+  document.title = "Gift Tree 2026 (closed) | Aarnav's Lab";
+  const mine = Object.entries(keys());
+  app.innerHTML = `
+    <section class="gt-head"><div><h1>🎄 Gift Tree <span class="hl">2026</span> is closed</h1>
+      <p>Thank you to everyone who planted a tree and left gifts this Christmas! New trees and gifts are closed for this year.</p></div></section>
+    <div class="gt-grid">
+      <div class="scene" id="scene"></div>
+      <div class="card">
+        <h2 style="margin-top:0">Have a tree? 🎁</h2>
+        <p>You can still open your gifts until <b>31 January</b>, when every tree is deleted for good. Open your tree with the private link you saved when you made it${mine.length ? ", or pick it below" : ""}.</p>
+        ${mine.length ? `<div class="mine"><h3 class="label">Your trees</h3>${mine.map(([id, v]) => `<a href="${esc(ownerUrl(id, v.key))}">🎄 ${esc(v.name || id)} →</a>`).join("")}</div>` : ""}
+        <p class="muted-note" style="margin-top:22px">See you next Christmas! Meanwhile, check out the rest of the <a href="/">Lab</a>. · <a href="/privacy/">Privacy</a></p>
+      </div>
+    </div>`;
+  paintScene($("#scene"), { ...DEFAULT_LOOK }, [], "closed");
+}
+
 function createView() {
+  if (CLOSED) return closedView();
   document.title = "Gift Tree: make yours | Aarnav's Lab";
   const look = { ...DEFAULT_LOOK };
   const mine = Object.entries(keys());
@@ -304,6 +325,13 @@ function tick() {
 
 function visitorSide() {
   const { tree } = state;
+  if (state.closed) {
+    $("#side").innerHTML = `
+      <h2 style="margin-top:0">Gift Tree 2026 is closed 🎄</h2>
+      <p>${esc(tree.ownerName)}'s tree isn't taking new gifts any more. Thanks for stopping by, and see you next Christmas!</p>
+      <p class="muted-note">Is this your tree? Open it with your private link to read your gifts before 31 January.</p>`;
+    return;
+  }
   $("#side").innerHTML = `
     <h2 style="margin-top:0">Leave ${esc(tree.ownerName)} a gift 🎁</h2>
     <p>Wrap it your way and write a note. ${state.revealed ? `It goes straight under the tree for ${esc(tree.ownerName)} to open.` : `It stays wrapped under the tree until Christmas Day, and only ${esc(tree.ownerName)} can open it.`}</p>
@@ -319,9 +347,9 @@ function ownerSide() {
   const alerts = !email?.set ? "Off" : email.verified ? `On (${esc(email.address)})` : `Waiting for you to confirm (${esc(email.address)})`;
   $("#side").innerHTML = `
     <h2 style="margin-top:0">${revealed ? "Merry Christmas! 🎄" : "Your tree 🎄"}</h2>
-    <p>${revealed ? (gifts.length ? "Tap a gift to unwrap it." : "No gifts this year. Share your tree for next time!") : "Share the link and gifts will start piling up. You can open them on Christmas Day."}</p>
+    <p>${revealed ? (gifts.length ? "Tap a gift to unwrap it." : "No gifts this year.") : "Share the link and gifts will start piling up. You can open them on Christmas Day."}</p>
     <div class="actions">
-      <button class="btn" id="share">📤 Share link</button>
+      ${state.closed ? "" : `<button class="btn" id="share">📤 Share link</button>`}
       <button class="btn ghost" id="edit">🎨 Decorate</button>
     </div>
     <div class="form" style="margin-top:18px">
@@ -332,7 +360,7 @@ function ownerSide() {
       <li><span class="dot" style="background:${PAPER[g.wrap.paper]}"></span><span>${g.from ? esc(g.from) : "🤫 Secret Santa"}${revealed && g.opened ? " · opened" : ""}</span>
       ${revealed ? `<button class="btn ghost" data-open="${esc(g.id)}" style="padding:6px 12px">${g.opened ? "Read" : "Unwrap"}</button>` : ""}</li>`).join("")}</ul>` : ""}
     <p class="muted-note" style="margin-top:22px">🗓️ This tree, its gifts and your email are deleted automatically on ${fmtDate(tree.deleteAt)}. <a href="#" id="del">Delete it now</a> · <a href="/privacy/">Privacy</a></p>`;
-  $("#share").onclick = () => shareTree(tree.id, tree.name);
+  $("#share")?.addEventListener("click", () => shareTree(tree.id, tree.name));
   $("#edit").onclick = decorate;
   $("#alerts").onclick = (e) => { e.preventDefault(); alertsModal(); };
   $("#mykey").onclick = (e) => { e.preventDefault(); copy(ownerUrl(tree.id, state.key), "Private link copied. Keep it safe!"); };
