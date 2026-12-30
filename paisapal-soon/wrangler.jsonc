@@ -1,0 +1,10 @@
+{
+  // "Stay tuned" page for paisapal.aarnavk.co.in until the PaisaPal Android app is ready.
+  // Deploy: npx wrangler deploy   (replace this Worker, or delete it, when the real site is ready)
+  "name": "paisapal-soon",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "routes": [{ "pattern": "paisapal.aarnavk.co.in", "custom_domain": true }],
+  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }]
+}

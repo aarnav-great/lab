@@ -42,3 +42,7 @@ Make a Christmas tree, share the link, friends leave wrapped gifts with notes, t
 - **Privacy (DPDP Act 2023):** `/privacy/` explains what's stored. Email alerts need a ticked consent box (with an
   under-18 parent line), every email has a "Turn off these emails" link (`?unsubscribe=` on the tree page, then
   `POST /api/unsubscribe`), and everything is deleted automatically on 31 January by a Durable Object alarm.
+
+## PaisaPal "stay tuned" page (`paisapal-soon/`)
+A small Cloudflare Worker serving `paisapal.aarnavk.co.in` (custom domain) until the Android app is ready.
+Edit `paisapal-soon/src/index.html`, then `cd paisapal-soon && npx wrangler deploy`.
