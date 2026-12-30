@@ -57,13 +57,13 @@
           ADD A PROJECT: copy one <a class="card exp"> block below, change the link, emoji, title and text.
           The project itself lives in a folder with the same name (copy the _template folder to start).
         -->
-        <a class="card exp closed" href="/tree/">
-          <span class="stamp">2026 · CLOSED</span>
-          <div class="art tree-art" id="tree-art">🎄</div>
+        <a class="card exp" href="/sell/">
+          <span class="new">NEW</span>
+          <div class="art" style="background: var(--mint, #bdeed3)">📈</div>
           <div class="txt">
-            <h2>Gift Tree 2026</h2>
-            <p>Friends left wrapped gifts with secret notes under each other's Christmas trees. Closed for this year: thank you to everyone who joined! Tree owners can still open their gifts until 31 January.</p>
-            <div class="tags"><span class="chip">Christmas</span><span class="chip">Game</span><span class="chip">Closed</span></div>
+            <h2>Sell at the Top</h2>
+            <p>A silly 10-second stock game. The price goes crazy and you get one SELL button. Can you sell at the very top?</p>
+            <div class="tags"><span class="chip">Game</span><span class="chip">Silly</span></div>
           </div>
         </a>
 
@@ -81,12 +81,6 @@
     </div>
   </main>
 
-  <script type="module">
-    import { treeSVG } from "/tree/art.js";
-    const el = document.getElementById("tree-art");
-    if (el) el.innerHTML = treeSVG({ tree: "snowy", topper: "star", lights: "rainbow", ornaments: "mixed" }, { gifts: [
-      { id: "a", wrap: { paper: "red", ribbon: "gold", shape: "tall" } }, { id: "b", wrap: { paper: "blue", pattern: "stars", ribbon: "white" } } ], idPrefix: "card" });
-  </script>
   <footer class="foot"><span>© 2026 <a href="https://aarnavk.co.in/">Aarnav Kejriwal</a></span><span class="muted"><a href="/privacy/">Privacy</a> · <a href="/">lab.aarnavk.co.in</a></span></footer>
 </body>
 </html>

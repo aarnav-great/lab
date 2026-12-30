@@ -20,7 +20,12 @@ You can do all of this in the browser on github.com: open a file, click the ‚úèÔ
   (`https://aarnavk.co.in/css/style.css`); `lab.css` adds the lab-only bits.
 - `_template/` starts with an underscore, so it isn't linked from anywhere (but anyone with the address can open it).
 
-## Gift Tree (`/tree/`)
+## Sell at the Top (`/sell/`)
+A silly 10-second stock game in one file (`sell/index.html`): a random-walk price, one SELL button, best score saved in the browser.
+
+## Gift Tree (`/tree/`, unlisted)
+Removed from the lab home page after Christmas 2026. The pages and Worker stay so owners can still open their gifts
+through their private links until everything is deleted on 31 January.
 Make a Christmas tree, share the link, friends leave wrapped gifts with notes, the owner unwraps them on 25 December
 (00:00 in the owner's time zone). Notes are never sent to the browser before then, so they can't be peeked at.
 

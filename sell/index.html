@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sell at the Top | Aarnav's Lab</title>
+  <meta name="description" content="A silly 10-second stock game: the price goes crazy, you get one SELL button. Can you sell at the top?" />
+  <meta name="author" content="Aarnav Kejriwal" />
+  <link rel="canonical" href="https://lab.aarnavk.co.in/sell/" />
+  <meta property="og:title" content="Sell at the Top 📈" />
+  <meta property="og:description" content="A silly 10-second stock game: the price goes crazy, you get one SELL button. Can you sell at the top?" />
+  <meta property="og:url" content="https://lab.aarnavk.co.in/sell/" />
+  <meta property="og:image" content="https://aarnavk.co.in/assets/me.jpg" />
+  <meta name="color-scheme" content="light dark" />
+  <script>document.documentElement.dataset.theme = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://aarnavk.co.in/css/style.css" />
+  <link rel="stylesheet" href="/lab.css" />
+  <style>
+    .game { text-align: center; }
+    .ticker { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; font: 700 15px Inter, sans-serif; }
+    .price { font: 800 clamp(34px, 9vw, 52px) "Bricolage Grotesque", sans-serif; letter-spacing: -1px; }
+    .up { color: #1f9a5a; } .down { color: #d23c41; }
+    canvas { width: 100%; height: 260px; display: block; margin: 10px 0 16px; border: 3px solid var(--ink, #16181d); border-radius: 14px; background: var(--surface, #fff); touch-action: manipulation; }
+    .sell { font: 800 26px "Bricolage Grotesque", sans-serif; padding: 16px 46px; border-radius: 16px; border: 3px solid #16181d; background: #ff5a5f; color: #fff;
+      box-shadow: 5px 5px 0 #16181d; cursor: pointer; transition: transform .08s; }
+    .sell:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 #16181d; }
+    .sell:disabled { opacity: .5; cursor: default; }
+    .sell.start { background: #ffd75e; color: #16181d; }
+    .verdict { min-height: 3.2em; margin: 18px 0 4px; font: 700 18px Inter, sans-serif; }
+    .best { color: var(--muted, #667); font: 600 14px Inter, sans-serif; }
+  </style>
+</head>
+<body>
+  <header class="nav plain">
+    <a href="/" class="brand"><span class="brand-coin">₹</span><span>Aarnav's Lab</span></a>
+    <nav id="menu" aria-label="Main">
+      <a href="/">Lab</a>
+      <a href="https://aarnavk.co.in/">Main site ↗</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="page">
+      <section class="lab-head">
+        <h1>Sell at the <span class="hl">Top</span> 📈</h1>
+        <p>The price goes crazy for 10 seconds. You get <b>one</b> SELL button. Sell at the highest price you can. (Real markets are not this simple. Do not try this at home.)</p>
+      </section>
+
+      <div class="card tool">
+        <div class="game">
+          <div class="ticker"><span>$STONK · NSE (not really)</span><span>⏱ <span id="time">10.0</span>s</span></div>
+          <div class="price" id="price">₹100.00</div>
+          <canvas id="chart" aria-label="Price chart"></canvas>
+          <button class="sell start" id="btn">▶ Start trading</button>
+          <p class="verdict" id="verdict" aria-live="polite"></p>
+          <p class="best" id="best"></p>
+        </div>
+      </div>
+
+      <p class="lab-back"><a class="btn ghost" href="/">← All experiments</a></p>
+    </div>
+  </main>
+
+  <footer class="foot"><span>© 2026 <a href="https://aarnavk.co.in/">Aarnav Kejriwal</a></span><span class="muted"><a href="/privacy/">Privacy</a> · <a href="/">lab.aarnavk.co.in</a></span></footer>
+
+  <script>
+    const cv = document.getElementById("chart"), ctx = cv.getContext("2d");
+    const $ = (id) => document.getElementById(id), btn = $("btn");
+    const LEN = 10000, BEST = "lab-sell-best";
+    let pts = [], t0 = 0, sold = null, running = false, raf = 0, price = 100, vel = 0;
+
+    function showBest() { const b = +localStorage.getItem(BEST) || 0; $("best").textContent = b ? `Your best: ${b.toFixed(1)}% below the top` : ""; }
+    function size() { const r = devicePixelRatio || 1; cv.width = cv.clientWidth * r; cv.height = cv.clientHeight * r; ctx.setTransform(r, 0, 0, r, 0, 0); draw(); }
+
+    function draw() {
+      const w = cv.clientWidth, h = cv.clientHeight; ctx.clearRect(0, 0, w, h);
+      if (pts.length < 2) return;
+      const ys = pts.map((p) => p.v), lo = Math.min(...ys) - 5, hi = Math.max(...ys) + 5;
+      const X = (p) => 8 + (p.t / LEN) * (w - 16), Y = (v) => h - 10 - ((v - lo) / (hi - lo)) * (h - 20);
+      const up = pts[pts.length - 1].v >= 100;
+      ctx.lineWidth = 3; ctx.lineJoin = "round"; ctx.strokeStyle = up ? "#1f9a5a" : "#d23c41";
+      ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(X(p), Y(p.v)) : ctx.moveTo(X(p), Y(p.v)))); ctx.stroke();
+      if (!running && sold) { // show the real top
+        const top = pts.reduce((a, b) => (b.v > a.v ? b : a));
+        ctx.fillStyle = "#ffd75e"; ctx.strokeStyle = "#16181d"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(X(top), Y(top.v), 7, 0, 7); ctx.fill(); ctx.stroke();
+        ctx.font = "700 13px Inter"; ctx.fillStyle = "#16181d"; ctx.textAlign = X(top) > w - 90 ? "right" : "left";
+        ctx.fillText("the top 👑", X(top) + (ctx.textAlign === "right" ? -10 : 10), Y(top.v) + 4);
+      }
+      if (sold) {
+        ctx.fillStyle = "#ff5a5f"; ctx.strokeStyle = "#16181d"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(X(sold), Y(sold.v), 7, 0, 7); ctx.fill(); ctx.stroke();
+      }
+    }
+
+    function tick() {
+      const t = Math.min(performance.now() - t0, LEN);
+      // random walk with momentum and the odd crash or pump, so it feels like a meme stock
+      vel = vel * 0.92 + (Math.random() - 0.5) * 0.5;               // % change per frame, with momentum
+      if (Math.random() < 0.005) vel += (Math.random() < 0.5 ? -1 : 1) * (2 + Math.random() * 2);
+      price = Math.max(1, price * (1 + vel / 100));
+      pts.push({ t, v: price });
+      $("price").textContent = "₹" + price.toFixed(2);
+      $("price").className = "price " + (price >= 100 ? "up" : "down");
+      $("time").textContent = ((LEN - t) / 1000).toFixed(1);
+      draw();
+      if (t >= LEN) return end();
+      raf = requestAnimationFrame(tick);
+    }
+
+    function start() {
+      pts = [{ t: 0, v: 100 }]; price = 100; vel = 0; sold = null; running = true; t0 = performance.now();
+      btn.textContent = "💸 SELL"; btn.classList.remove("start"); btn.disabled = false; $("verdict").textContent = "";
+      raf = requestAnimationFrame(tick);
+    }
+
+    function sell() { sold = pts[pts.length - 1]; btn.disabled = true; btn.textContent = "Sold! Watching…"; navigator.vibrate?.(30); }
+
+    function end() {
+      running = false; cancelAnimationFrame(raf);
+      const top = Math.max(...pts.map((p) => p.v)), last = pts[pts.length - 1];
+      const late = !sold; if (late) sold = last;
+      const off = ((top - sold.v) / top) * 100;
+      const lines = off < 0.5 ? ["👑 PERFECT. Sold at the very top. Are you a time traveller?"]
+        : off < 5 ? ["🔥 So close! You'd survive on Dalal Street.", "🔥 Nearly the top. Your uncle would be proud."]
+        : off < 15 ? ["🙂 Not bad. Not great. Very average investor energy.", "🙂 Decent. Your chartered accountant approves (mostly)."]
+        : off < 35 ? ["😬 Oof. You sold at a very… unique moment.", "😬 That's called buying high and selling low. Wait, you didn't buy."]
+        : ["💀 Diamond hands turned to paper. Try again.", "💀 The market laughed. Loudly."];
+      $("verdict").innerHTML = `${late ? "⏰ Too slow! Auto-sold at the bell.<br>" : ""}You sold at <b>₹${sold.v.toFixed(2)}</b>, the top was <b>₹${top.toFixed(2)}</b>. ${lines[Math.floor(Math.random() * lines.length)]}`;
+      const best = +localStorage.getItem(BEST) || 0;
+      if (!best || off < best) localStorage.setItem(BEST, off.toFixed(1));
+      showBest(); draw();
+      btn.disabled = false; btn.classList.add("start"); btn.textContent = "🔁 Play again";
+    }
+
+    btn.onclick = () => (running ? sell() : start());
+    addEventListener("keydown", (e) => { if (e.code === "Space" && document.activeElement !== btn) { e.preventDefault(); btn.click(); } });
+    addEventListener("resize", size); size(); showBest();
+  </script>
+</body>
+</html>
